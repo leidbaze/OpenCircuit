@@ -14,7 +14,7 @@ export class ComponentPalette {
   _buildThumbnailSVG(type) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '-36 -30 72 60');
+    svg.setAttribute('viewBox', '-36 -38 84 68');
     svg.style.width = '54px';
     svg.style.height = '44px';
     svg.style.overflow = 'visible';
@@ -127,7 +127,54 @@ export class ComponentPalette {
       wrapper.className = 'control-row';
       wrapper.innerHTML = `<label>${ctrl.label}</label>`;
 
-      if (ctrl.type === 'select') {
+      if (ctrl.type === 'resistance') {
+        const currentOhms = Number(component.props[ctrl.key]) || 220;
+        let unit = 1;
+        if (currentOhms >= 1000000 && currentOhms % 1000 === 0) unit = 1000000;
+        else if (currentOhms >= 1000 && currentOhms % 10 === 0) unit = 1000;
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; gap:6px;';
+
+        const numInput = document.createElement('input');
+        numInput.type = 'number';
+        numInput.className = 'select-input';
+        numInput.style.width = '100%';
+        numInput.min = '0.1';
+        numInput.step = 'any';
+        numInput.value = Number((currentOhms / unit).toPrecision(6));
+
+        const unitSelect = document.createElement('select');
+        unitSelect.className = 'select-input';
+        [
+          { label: 'Ω', mult: 1 },
+          { label: 'kΩ', mult: 1000 },
+          { label: 'MΩ', mult: 1000000 }
+        ].forEach((u) => {
+          const opt = document.createElement('option');
+          opt.value = u.mult;
+          opt.textContent = u.label;
+          if (u.mult === unit) opt.selected = true;
+          unitSelect.appendChild(opt);
+        });
+
+        const applyValue = () => {
+          const raw = parseFloat(numInput.value);
+          const mult = Number(unitSelect.value);
+          if (isNaN(raw) || raw <= 0) return;
+          const clamped = Math.max(1, Math.min(100000000, Math.round(raw * mult)));
+          component.props[ctrl.key] = clamped;
+          component.updateVisuals();
+          bus.emit('circuit:changed');
+        };
+
+        numInput.addEventListener('input', applyValue);
+        unitSelect.addEventListener('change', applyValue);
+
+        row.appendChild(numInput);
+        row.appendChild(unitSelect);
+        wrapper.appendChild(row);
+      } else if (ctrl.type === 'select') {
         const select = document.createElement('select');
         select.className = 'select-input';
         ctrl.options.forEach((opt) => {
@@ -139,7 +186,7 @@ export class ComponentPalette {
         });
         select.addEventListener('change', (e) => {
           component.props[ctrl.key] = isNaN(e.target.value) ? e.target.value : Number(e.target.value);
-          component.el?.replaceWith(component.render(component.el.parentNode));
+          component.updateVisuals();
           bus.emit('circuit:changed');
         });
         wrapper.appendChild(select);

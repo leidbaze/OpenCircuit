@@ -10,16 +10,11 @@ const LED_PALETTE = {
 
 export class Led extends BaseComponent {
   constructor(id, config = {}) {
-    super(id, 'led', {
-      ...config,
-      props: { color: config.props?.color ?? 'red' }
-    });
-    // Separación de 14px (1 agujero de protoboard):
-    // Pin 0 = Ánodo (+) [pata larga doblada a la derecha, dx: +7]
-    // Pin 1 = Cátodo (-) [pata recta a la izquierda, dx: -7]
+    super(id, 'led', { ...config, props: { color: config.props?.color ?? 'red' } });
+    // Pin 0: Ánodo (+) a la derecha (dx: 14, dy: 28) | Pin 1: Cátodo (-) a la izquierda (dx: 0, dy: 28)
     this.pins = [
-      { name: 'anode', dx: 7, dy: 24, connectedNode: null },
-      { name: 'cathode', dx: -7, dy: 20, connectedNode: null }
+      { name: 'anode', dx: 14, dy: 28, connectedNode: null },
+      { name: 'cathode', dx: 0, dy: 28, connectedNode: null }
     ];
     this.state = { brightness: 0, warningOvercurrent: false };
   }
@@ -27,7 +22,6 @@ export class Led extends BaseComponent {
   evaluate(graph, netStates) {
     const netAnode = this.getNetInfo(graph, netStates, 0);
     const netCathode = this.getNetInfo(graph, netStates, 1);
-
     const vA = netAnode?.voltage ?? null;
     const vC = netCathode?.voltage ?? null;
 
@@ -51,30 +45,21 @@ export class Led extends BaseComponent {
 
     const palette = LED_PALETTE[this.props.color] || LED_PALETTE.red;
 
-    // Escala 0.209 centrada en el eje de las patas (x = 128, y = 268)
+    // Alineado exacto: punta cátodo en (0, 28) y punta ánodo en (14, 28)
     g.innerHTML = `
-      <g transform="scale(0.209) translate(-128, -268)">
-        <!-- Aura luminosa al encender -->
+      <g transform="translate(0, 28) scale(0.209) translate(-94.5, -372)">
         <circle class="led-glow" cx="120" cy="135" r="115" fill="${palette.glow}" opacity="0" />
-
-        <!-- Patas metálicas -->
         <g id="led-legs">
-          <!-- Cátodo (-) recto izquierda -->
-          <polygon points="88,225 101,225 101,365 88,365" fill="#999999" stroke="#666666" stroke-width="2" stroke-linejoin="round" />
-          <line x1="92" y1="227" x2="92" y2="363" stroke="#cccccc" stroke-width="2" />
-          <!-- Ánodo (+) largo doblado derecha -->
-          <polygon points="139,225 152,225 152,265 168,295 168,382 155,382 155,298 139,268" fill="#999999" stroke="#666666" stroke-width="2" stroke-linejoin="round" />
-          <polyline points="143,227 143,267 159,297 159,380" fill="none" stroke="#cccccc" stroke-width="2" stroke-linecap="round" />
+          <polygon points="88,225 101,225 101,372 88,372" fill="#999999" stroke="#666666" stroke-width="2" stroke-linejoin="round" />
+          <line x1="92" y1="227" x2="92" y2="370" stroke="#cccccc" stroke-width="2" />
+          <polygon points="139,225 152,225 152,265 168,295 168,372 155,372 155,298 139,268" fill="#999999" stroke="#666666" stroke-width="2" stroke-linejoin="round" />
+          <polyline points="143,227 143,267 159,297 159,370" fill="none" stroke="#cccccc" stroke-width="2" stroke-linecap="round" />
         </g>
-
-        <!-- Electrodos internos e hilo de oro -->
         <g id="internal-electrodes">
           <path d="M 88,225 L 88,214 L 68,208 L 72,188 L 92,175 L 78,155 L 76,125 L 92,126 L 92,148 L 124,173 L 103,186 L 103,214 L 101,225 Z" fill="#666666" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="round" />
           <path d="M 139,225 L 139,214 L 136,162 L 96,144 L 95,127 L 164,125 L 162,155 L 152,167 L 172,193 L 174,209 L 152,214 L 152,225 Z" fill="#666666" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="round" />
           <path d="M 84,132 Q 95,120 112,132" fill="none" stroke="#b39b54" stroke-width="2" />
         </g>
-
-        <!-- Cápsula translúcida -->
         <g id="led-body">
           <path class="led-dome" d="M 65,75 A 55,55 0 0,1 175,75 L 177,202 L 63,202 Z" fill="${palette.off}" fill-opacity="0.72" stroke="${palette.strokeOff}" stroke-width="2.5" stroke-linejoin="round" />
           <path d="M 78,72 A 42,42 0 0,1 155,52 A 45,45 0 0,0 85,88 Z" fill="#ffffff" fill-opacity="0.35" />
@@ -83,12 +68,9 @@ export class Led extends BaseComponent {
           <path d="M 56,202 Q 120,208 184,202 L 184,207 Q 120,213 56,207 Z" fill="#ffffff" fill-opacity="0.35" />
         </g>
       </g>
-
-      <!-- Puntos de conexión interactivos en las puntas -->
-      <circle cx="7" cy="24" r="3" fill="transparent" data-pin="0" />
-      <circle cx="-7" cy="20" r="3" fill="transparent" data-pin="1" />
+      <circle cx="14" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="0" />
+      <circle cx="0" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="1" />
     `;
-
     svgParent.appendChild(g);
     this.el = g;
     return g;
@@ -120,18 +102,16 @@ export class Led extends BaseComponent {
   }
 
   getInspectorControls() {
-    return [
-      {
-        key: 'color',
-        label: 'Color del LED',
-        type: 'select',
-        options: [
-          { label: 'Rojo', value: 'red' },
-          { label: 'Verde', value: 'green' },
-          { label: 'Amarillo', value: 'yellow' },
-          { label: 'Azul', value: 'blue' }
-        ]
-      }
-    ];
+    return [{
+      key: 'color',
+      label: 'Color del LED',
+      type: 'select',
+      options: [
+        { label: 'Rojo', value: 'red' },
+        { label: 'Verde', value: 'green' },
+        { label: 'Amarillo', value: 'yellow' },
+        { label: 'Azul', value: 'blue' }
+      ]
+    }];
   }
 }

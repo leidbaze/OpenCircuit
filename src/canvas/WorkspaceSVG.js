@@ -8,7 +8,7 @@ export class WorkspaceSVG {
     this.viewBox = { x: 0, y: 0, w: 1100, h: 720 };
     this.isPanning = false;
     this.panStart = { x: 0, y: 0 };
-
+    this.isDrawingWire = false;
     this._initSVG();
     this._initNavigation();
   }
@@ -84,7 +84,7 @@ export class WorkspaceSVG {
       const pt = this.clientToSvg(e.clientX, e.clientY);
       const nearPin = this.findNearestPin(pt.x, pt.y, 11);
 
-      const isEmptyBgLeftClick = e.button === 0 && e.target.dataset.bg === 'true' && !nearPin;
+      const isEmptyBgLeftClick = e.button === 0 && e.target.dataset.bg === 'true' && !nearPin && !this.isDrawingWire;
       const isMiddleOrRightClick = e.button === 1 || e.button === 2;
 
       if (isEmptyBgLeftClick || isMiddleOrRightClick) {

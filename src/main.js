@@ -1,6 +1,8 @@
 ﻿// Punto de entrada principal de OpenCircuit
 console.log('OpenCircuit inicializado');
 // src/main.js
+// Agrega este import al inicio de src/main.js:
+import { UxEnhancements } from './ui/UxEnhancements.js';
 import { SimulationClock } from './core/SimulationClock.js';
 import { CircuitGraph } from './core/CircuitGraph.js';
 import { ElectricalSolver } from './core/ElectricalSolver.js';
@@ -42,12 +44,12 @@ void loop() {
 }`,
     components: [
       { id: 'r1', type: 'resistor', x: 575, y: 123, rotation: 0, props: { ohms: 220 } },
-      { id: 'led1', type: 'led', x: 612, y: 99, rotation: 0, props: { color: 'red' } }
+      { id: 'led1', type: 'led', x: 603, y: 95, rotation: 0, props: { color: 'red' } }
     ],
     wires: [
-      { id: 'w1', from: 'uno.13', to: 'bb.A5', color: '#ef4444' },
-      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827' },
-      { id: 'w3', from: 'bb.E9', to: 'bb.TOP_NEG.9', color: '#111827' }
+      { id: 'w1', from: 'uno.13', to: 'bb.A4', color: '#ef4444', points: [{ x: 259, y: 35 }, { x: 546, y: 35 }] },
+      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827', points: [{ x: 231, y: 378 }, { x: 462, y: 378 }, { x: 462, y: 98 }] },
+      { id: 'w3', from: 'bb.E9', to: 'bb.TOP_NEG.9', color: '#111827', points: [] }
     ]
   },
 
@@ -70,16 +72,16 @@ void loop() {
   delay(30);
 }`,
     components: [
-      { id: 'btn1', type: 'pushbutton', x: 567, y: 138, rotation: 0, props: {} },
-      { id: 'r1', type: 'resistor', x: 659, y: 123, rotation: 0, props: { ohms: 220 } },
-      { id: 'led1', type: 'led', x: 696, y: 99, rotation: 0, props: { color: 'green' } }
+      { id: 'btn1', type: 'pushbutton', x: 547, y: 165, rotation: 0, props: {} },
+      { id: 'r1', type: 'resistor', x: 673, y: 123, rotation: 0, props: { ohms: 220 } },
+      { id: 'led1', type: 'led', x: 701, y: 95, rotation: 0, props: { color: 'green' } }
     ],
     wires: [
-      { id: 'w1', from: 'uno.2', to: 'bb.A4', color: '#3b82f6' },
-      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827' },
-      { id: 'w3', from: 'bb.B7', to: 'bb.TOP_NEG.7', color: '#111827' },
-      { id: 'w4', from: 'uno.12', to: 'bb.A11', color: '#22c55e' },
-      { id: 'w5', from: 'bb.E15', to: 'bb.TOP_NEG.15', color: '#111827' }
+      { id: 'w1', from: 'uno.2', to: 'bb.A4', color: '#3b82f6', points: [] },
+      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827', points: [] },
+      { id: 'w3', from: 'bb.B6', to: 'bb.TOP_NEG.6', color: '#111827', points: [] },
+      { id: 'w4', from: 'uno.12', to: 'bb.A11', color: '#22c55e', points: [] },
+      { id: 'w5', from: 'bb.E16', to: 'bb.TOP_NEG.16', color: '#111827', points: [] }
     ]
   },
 
@@ -96,14 +98,14 @@ void loop() {
   delay(250);
 }`,
     components: [
-      { id: 'pot1', type: 'potentiometer', x: 476, y: 104, rotation: 0, props: { ratio: 0.5 } }
+      { id: 'pot1', type: 'potentiometer', x: 561, y: 95, rotation: 0, props: { ratio: 0.5 } }
     ],
     wires: [
-      { id: 'w1', from: 'uno.5V', to: 'bb.TOP_POS.1', color: '#ef4444' },
-      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827' },
-      { id: 'w3', from: 'bb.B6', to: 'bb.TOP_POS.6', color: '#ef4444' },
-      { id: 'w4', from: 'bb.B8', to: 'bb.TOP_NEG.8', color: '#111827' },
-      { id: 'w5', from: 'uno.A0', to: 'bb.E7', color: '#eab308' }
+      { id: 'w1', from: 'uno.5V', to: 'bb.TOP_POS.1', color: '#ef4444', points: [] },
+      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827', points: [] },
+      { id: 'w3', from: 'bb.B5', to: 'bb.TOP_POS.5', color: '#ef4444', points: [] },
+      { id: 'w4', from: 'bb.B7', to: 'bb.TOP_NEG.7', color: '#111827', points: [] },
+      { id: 'w5', from: 'uno.A0', to: 'bb.E6', color: '#eab308', points: [] }
     ]
   },
 
@@ -124,12 +126,12 @@ void loop() {
   delay(800);
 }`,
     components: [
-      { id: 'buz1', type: 'buzzer', x: 490, y: 102, rotation: 0, props: {} }
+      { id: 'buz1', type: 'buzzer', x: 575, y: 95, rotation: 0, props: {} }
     ],
     wires: [
-      { id: 'w1', from: 'uno.8', to: 'bb.A7', color: '#3b82f6' },
-      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827' },
-      { id: 'w3', from: 'bb.E9', to: 'bb.TOP_NEG.9', color: '#111827' }
+      { id: 'w1', from: 'uno.8', to: 'bb.A6', color: '#3b82f6', points: [] },
+      { id: 'w2', from: 'uno.GND1', to: 'bb.TOP_NEG.1', color: '#111827', points: [] },
+      { id: 'w3', from: 'bb.E8', to: 'bb.TOP_NEG.8', color: '#111827', points: [] }
     ]
   }
 };
@@ -190,6 +192,8 @@ bus.on('board:selected', ({ board }) => {
     if (header) header.textContent = `Código Arduino (${board.id})`;
   }
 });
+bus.on('wire:draftStarted', () => { workspace.isDrawingWire = true; });
+bus.on('wire:draftEnded', () => { workspace.isDrawingWire = false; });
 
 // Reacoplar pines de componentes cuando se mueve o elimina una protoboard
 const resnapAllComponents = () => {
@@ -239,7 +243,7 @@ function loadScene(sceneData) {
   });
 
   sceneData.wires.forEach((w) => {
-    wireManager.addWire(w.id, w.from, w.to, w.color);
+    wireManager.addWire(w.id, w.from, w.to, w.color, w.points || []);
   });
 
   solver.solve();
@@ -349,5 +353,19 @@ new Toolbar(document.getElementById('toolbar-container'), {
   }
 });
 
+const ux = new UxEnhancements({
+  workspace,
+  clock,
+  boardManager,
+  breadboardManager,
+  solver,
+  wireManager,
+  loadScene,
+  exportProjectFn: () =>
+    ProjectSerializer.exportProject({ boardManager, breadboardManager, solver, graph })
+});
+
+// Cargar práctica inicial y registrar el estado base en el historial de Ctrl+Z
+if (confirm('¿Cargar este ejemplo? Se reemplazará el circuito actual.')) loadScene(PRESETS[key]);
+ux.pushSnapshot();
 // 5. Cargar práctica inicial por defecto
-loadScene(PRESETS.blink);

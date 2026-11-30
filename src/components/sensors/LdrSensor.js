@@ -1,17 +1,14 @@
-﻿// Componente Fotorresistencia (LDR)
-// src/components/sensors/LdrSensor.js
+﻿// src/components/sensors/LdrSensor.js
 import { BaseComponent } from '../BaseComponent.js';
 import { bus } from '../../core/EventBus.js';
 
 export class LdrSensor extends BaseComponent {
   constructor(id, config = {}) {
-    super(id, 'ldr', {
-      ...config,
-      props: { lightLevel: config.props?.lightLevel ?? 0.5 } // 0 = oscuridad, 1 = luz plena
-    });
+    super(id, 'ldr', { ...config, props: { lightLevel: config.props?.lightLevel ?? 0.5 } });
+    // 2 columnas contiguas exactas: 0 y 14
     this.pins = [
-      { name: 'P1', dx: -12, dy: 18, connectedNode: null },
-      { name: 'P2', dx: 12, dy: 18, connectedNode: null }
+      { name: 'P1', dx: 0, dy: 28, connectedNode: null },
+      { name: 'P2', dx: 14, dy: 28, connectedNode: null }
     ];
   }
 
@@ -36,10 +33,16 @@ export class LdrSensor extends BaseComponent {
     g.dataset.componentId = this.id;
 
     g.innerHTML = `
-      <circle cx="0" cy="-4" r="14" fill="#d97706" stroke="#78350f" stroke-width="2" />
-      <path d="M -8 -6 Q -4 -10 0 -6 T 8 -6 M -8 -1 Q -4 -5 0 -1 T 8 -1" fill="none" stroke="#991b1b" stroke-width="2" />
-      <circle cx="-12" cy="18" r="4" fill="#4b5563" data-pin="0" />
-      <circle cx="12" cy="18" r="4" fill="#4b5563" data-pin="1" />
+      <!-- Patas metálicas -->
+      <line x1="0" y1="6" x2="0" y2="28" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+      <line x1="14" y1="6" x2="14" y2="28" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+      <!-- Cápsula fotosensible -->
+      <circle cx="7" cy="-2" r="12" fill="#d97706" stroke="#78350f" stroke-width="1.8" />
+      <circle cx="7" cy="-2" r="9.5" fill="#fef3c7" fill-opacity="0.25" />
+      <path d="M 0 -4 Q 3.5 -8 7 -4 T 14 -4 M 0 1 Q 3.5 -3 7 1 T 14 1" fill="none" stroke="#991b1b" stroke-width="1.8" stroke-linecap="round" />
+      <!-- Terminales -->
+      <circle cx="0" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="0" />
+      <circle cx="14" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="1" />
     `;
     svgParent.appendChild(g);
     this.el = g;
@@ -51,8 +54,6 @@ export class LdrSensor extends BaseComponent {
   }
 
   getInspectorControls() {
-    return [
-      { key: 'lightLevel', label: 'Nivel de luz ambiental', type: 'range', min: 0, max: 1, step: 0.05 }
-    ];
+    return [{ key: 'lightLevel', label: 'Nivel de luz ambiental', type: 'range', min: 0, max: 1, step: 0.05 }];
   }
 }

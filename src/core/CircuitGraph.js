@@ -23,8 +23,8 @@ export class CircuitGraph {
     this.rebuild();
   }
 
-  addWire(wireId, nodeA, nodeB, color = '#ef4444') {
-    this.wires.set(wireId, { id: wireId, from: nodeA, to: nodeB, color });
+  addWire(wireId, nodeA, nodeB, color = '#ef4444', points = []) {
+    this.wires.set(wireId, { id: wireId, from: nodeA, to: nodeB, color, points: [...points] });
     this.rebuild();
     bus.emit('circuit:changed');
   }

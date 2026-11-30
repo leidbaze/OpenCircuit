@@ -1,14 +1,14 @@
-﻿// Componente Buzzer piezoelÃ©ctrico con Web Audio API
-// src/components/actuators/PiezoBuzzer.js
+﻿// src/components/actuators/PiezoBuzzer.js
 import { BaseComponent } from '../BaseComponent.js';
 import { bus } from '../../core/EventBus.js';
 
 export class PiezoBuzzer extends BaseComponent {
   constructor(id, config = {}) {
     super(id, 'buzzer', config);
+    // 2 columnas de separación (0 y 28)
     this.pins = [
-      { name: 'POS', dx: -15, dy: 24, connectedNode: null },
-      { name: 'NEG', dx: 15, dy: 24, connectedNode: null }
+      { name: 'POS', dx: 0, dy: 28, connectedNode: null },
+      { name: 'NEG', dx: 28, dy: 28, connectedNode: null }
     ];
     this.audioCtx = null;
     this.oscillator = null;
@@ -50,7 +50,7 @@ export class PiezoBuzzer extends BaseComponent {
       if (!this.oscillator) {
         this.oscillator = this.audioCtx.createOscillator();
         const gain = this.audioCtx.createGain();
-        gain.gain.value = 0.08; // Volumen cómodo para aula
+        gain.gain.value = 0.08;
         this.oscillator.type = 'square';
         this.oscillator.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
         this.oscillator.connect(gain);
@@ -70,7 +70,7 @@ export class PiezoBuzzer extends BaseComponent {
         this.oscillator.disconnect();
       } catch (_) {}
       this.oscillator = null;
-      this.el?.querySelector('.buzzer-ring')?.setAttribute('stroke', '#4b5563');
+      this.el?.querySelector('.buzzer-ring')?.setAttribute('stroke', '#475569');
     }
   }
 
@@ -81,11 +81,16 @@ export class PiezoBuzzer extends BaseComponent {
     g.dataset.componentId = this.id;
 
     g.innerHTML = `
-      <circle class="buzzer-ring" cx="0" cy="-4" r="22" fill="#111827" stroke="#4b5563" stroke-width="3" />
-      <circle cx="0" cy="-4" r="6" fill="#374151" />
-      <text x="-18" y="18" font-size="10" fill="#dc2626" font-weight="bold">+</text>
-      <circle cx="-15" cy="24" r="4" fill="#4b5563" data-pin="0" />
-      <circle cx="15" cy="24" r="4" fill="#4b5563" data-pin="1" />
+      <!-- Patas metálicas -->
+      <line x1="0" y1="8" x2="0" y2="28" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+      <line x1="28" y1="8" x2="28" y2="28" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+      <!-- Cuerpo cilíndrico -->
+      <circle class="buzzer-ring" cx="14" cy="-2" r="19" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+      <circle cx="14" cy="-2" r="5.5" fill="#334155" />
+      <text x="-4" y="19" font-size="9" fill="#ef4444" font-weight="bold">+</text>
+      <!-- Terminales -->
+      <circle cx="0" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="0" />
+      <circle cx="28" cy="28" r="2.6" fill="#475569" stroke="#cbd5e1" stroke-width="1" data-pin="1" />
     `;
     svgParent.appendChild(g);
     this.el = g;
